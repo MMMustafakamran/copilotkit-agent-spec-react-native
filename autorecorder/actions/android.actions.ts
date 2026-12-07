@@ -37,6 +37,8 @@ export type PromptCfg = {
   /** a text that must be on screen at the end (the page's visible result) */ expect?: string;
 };
 
+const DEV_OVERLAY = /^(!|\d{1,3}|!, Open debugger to view warnings\.?|Open debugger to view warnings\.?|Dismiss|Fast Refresh disconnected.*)$/i;
+
 /** Probe only (PROBE_SHOT_DIR set by tools/probe-android.mts): a device screenshot and the node list at a step. */
 function shot(name: string, nodes?: UiNode[]): void {
   const dir = process.env.PROBE_SHOT_DIR;
@@ -270,10 +272,15 @@ export async function runAndroidChat(page: Page | null, config: Pick<PageRecordC
 
     for (const step of cfg.then ?? []) await runStep(page, step, ctx);
 
-    const finalTexts = texts(dump().nodes);
+    const finalNodes = dump().nodes;
+    const finalTexts = texts(finalNodes);
     const alive = appAlive();
     const red = finalTexts.filter(isRedbox);
-    const fresh = finalTexts.filter((t) => !baseline.includes(t) && t !== cfg.prompt && !/^(Send|↑|Stop|Replying\.\.\.)$/.test(t));
+    // A text field's own text (the placeholder once Send clears it) and the dev build's overlays (LogBox
+    // toast and count badge, Fast Refresh banner) are never a reply.
+    const fresh = texts(finalNodes.filter((n) => !n.cls.endsWith('EditText')))
+      .filter((t) => !DEV_OVERLAY.test(t.trim()))
+      .filter((t) => !baseline.includes(t) && t !== cfg.prompt && !/^(Send|↑|Stop|Replying\.\.\.)$/.test(t));
     // A system dialog from the keyboard ("Allow Gboard to record audio?") means the Send tap landed on the
     // keyboard's mic key, not the app: the prompt was never sent. Harness trouble, never a reply.
     const imeDialog = finalTexts.find((t) => /^Allow .+ to record audio\?$/i.test(t));

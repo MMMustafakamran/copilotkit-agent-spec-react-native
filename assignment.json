@@ -4,13 +4,13 @@
  "repo": "copilotkit-agent-spec-react-native",
  "docBase": "https://docs.copilotkit.ai/react-native/agent-spec/",
  "versions": {
-  "@copilotkit/react-native": "1.89.0",
-  "@copilotkit/runtime": "1.89.0",
+  "@copilotkit/react-native": "1.91.0",
+  "@copilotkit/runtime": "1.91.0",
   "react-native": "0.88.1",
   "zod": "3.25.76",
   "ag-ui-agent-spec": "0.2.0",
   "pyagentspec": "26.3.1",
-  "langgraph": "1.2.24",
+  "langgraph": "1.2.25",
   "wayflowcore": "26.1.2"
  },
  "testedContext": {
@@ -107,10 +107,12 @@
    "reachable": "sidebar",
    "status": "❌",
    "findings": [
-    3
+    3,
+    12
    ],
    "notes": [
-    "Issue: agent never calls filter_tasks; the page gives no Agent Spec side for the tool."
+    "Issue: agent never calls filter_tasks; the Agent Spec `ClientTool` pattern is only on the linked HITL Overview, and following it hits the gpt-6-luna 400.",
+    "Issue: on CopilotKit 1.91.0 every agent reply in the chat crashes with a Worklets red box (FINDINGS.md #12)."
    ],
    "links": [],
    "probed": false
@@ -141,10 +143,12 @@
    "reachable": "sidebar",
    "status": "❌",
    "findings": [
-    3
+    3,
+    12
    ],
    "notes": [
-    "Issue: bar chart never renders; the agent never calls render_bar_chart."
+    "Issue: bar chart never renders; the agent never calls render_bar_chart. The Agent Spec `ClientTool` pattern is only on the linked HITL Overview, and following it hits the gpt-6-luna 400.",
+    "Issue: on CopilotKit 1.91.0 every agent reply in the chat crashes with a Worklets red box (FINDINGS.md #12)."
    ],
    "links": [],
    "probed": false
@@ -157,9 +161,13 @@
    "child": true,
    "docPath": "generative-ui/tool-rendering",
    "reachable": "sidebar",
-   "status": "✅",
-   "findings": [],
-   "notes": [],
+   "status": "❌",
+   "findings": [
+    10
+   ],
+   "notes": [
+    "Issue: the doc's gpt-6-luna config now gets a 400 on every tool call; the agent never replies."
+   ],
    "links": [],
    "probed": false
   },
@@ -203,12 +211,14 @@
    "child": true,
    "docPath": "shared-state/rendering-in-app",
    "reachable": "sidebar",
-   "status": "⚠️",
+   "status": "❌",
    "findings": [
-    4
+    4,
+    12
    ],
    "notes": [
-    "Issue: the task board renders, but the agent does not act on the app's state."
+    "Issue: the task board renders, but the agent does not act on the app's state.",
+    "Issue: on CopilotKit 1.91.0 every agent reply in the chat crashes with a Worklets red box (FINDINGS.md #12)."
    ],
    "links": [],
    "probed": false
@@ -255,12 +265,13 @@
    "child": false,
    "docPath": "human-in-the-loop",
    "reachable": "sidebar",
-   "status": "✅",
+   "status": "❌",
    "findings": [
-    6
+    6,
+    11
    ],
    "notes": [
-    "Note: the first code snippet is React web code (div / button, react-core/v2)."
+    "Issue: the agent (gpt-6-luna config) gets a 400 on every tool call; the meeting card never shows."
    ],
    "links": [],
    "probed": false
@@ -312,7 +323,7 @@
     8
    ],
    "notes": [
-    "Issue: backend code is LangGraph Python (langchain) only; no Agent Spec agent for the approval."
+    "Issue: backend code is LangChain Python only; the tool-call path needs the Agent Spec `ClientTool` pattern from the linked HITL Overview, and following it hits the gpt-6-luna 400."
    ],
    "links": [],
    "probed": false
@@ -347,7 +358,8 @@
    ],
    "notes": [],
    "links": [],
-   "probed": false
+   "probed": false,
+   "excluded": "Integration with AG-UI page: not filmed or reported (owner decision)"
   },
   {
    "id": "wayflow",
@@ -363,7 +375,8 @@
    ],
    "notes": [],
    "links": [],
-   "probed": false
+   "probed": false,
+   "excluded": "Integration with AG-UI page: not filmed or reported (owner decision)"
   },
   {
    "id": "subagents",
